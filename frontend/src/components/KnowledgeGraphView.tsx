@@ -576,6 +576,7 @@ function Explorer({
                 <X size={16} />
               </button>
             </header>
+            <div className="kg-detail-reading">
             <h3>{node.label}</h3>
             {node.mastery != null && (
               <p className="kg-state">
@@ -613,6 +614,7 @@ function Explorer({
               })}
             </ul>
             {!links.length && <p>暂无已发布关联</p>}
+            </div>
             <footer>
               {onPractice && (
                 <button onClick={() => onPractice(node)}>进入智适练习</button>

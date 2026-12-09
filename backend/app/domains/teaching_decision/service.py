@@ -28,7 +28,7 @@ from .audience import StudentConceptState, classify_state
 from .snapshots import stable_snapshot_hash
 
 
-ALGORITHM_VERSION = "tides-attention-1.1.0"
+ALGORITHM_VERSION = "tides-attention-1.2.0"
 WINDOW_DAYS = 28
 
 
@@ -107,16 +107,21 @@ def _metric_inputs(
         if state_confidences else 0.0
     )
     completion = resource_completion(db, enrollment.student_id, enrollment.course_id).percent
+    # Confidence reflects observed evidence coverage, independent of the attention score.
+    practice_confidence = min(practice_count / 40.0, 1.0)
+    resource_confidence = completion / 100.0
+    tutoring_confidence = min(effective_tutoring_count / 6.0, 1.0)
+    accuracy_confidence = accuracy_confidence if score_count else 0.0
     attention_input = AttentionInput(
         student_id=enrollment.student_id,
         practice_count=practice_count,
         accuracy=accuracy if accuracy is not None else 0.0,
         resource_completion=completion,
         effective_tutoring_count=effective_tutoring_count,
-        practice_confidence=1.0,
-        accuracy_confidence=accuracy_confidence if score_count else 0.0,
-        resource_confidence=1.0,
-        tutoring_confidence=1.0,
+        practice_confidence=practice_confidence,
+        accuracy_confidence=accuracy_confidence,
+        resource_confidence=resource_confidence,
+        tutoring_confidence=tutoring_confidence,
         last_activity_at=last_activity,
     )
     raw = {
@@ -126,11 +131,11 @@ def _metric_inputs(
         "accuracy_samples": score_count,
         "resource_completion": round(completion, 4),
         "effective_tutoring_count": effective_tutoring_count,
-        "practice_confidence": 1.0,
-        "accuracy_confidence": round(accuracy_confidence, 4) if score_count else 0.0,
+        "practice_confidence": round(practice_confidence, 4),
+        "accuracy_confidence": round(accuracy_confidence, 4),
         "accuracy_window": "latest_30_effective_scores",
-        "resource_confidence": 1.0,
-        "tutoring_confidence": 1.0,
+        "resource_confidence": round(resource_confidence, 4),
+        "tutoring_confidence": round(tutoring_confidence, 4),
         "last_activity_at": last_activity.isoformat() if last_activity else None,
     }
     return attention_input, raw

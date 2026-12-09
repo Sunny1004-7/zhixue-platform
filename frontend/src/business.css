@@ -1190,7 +1190,7 @@
   min-height: 56px;
   padding: 8px 10px;
   display: grid;
-  grid-template-columns: 54px minmax(0, 1fr) 105px 112px;
+  grid-template-columns: 54px minmax(0, 1fr) 105px max-content;
   gap: 9px;
   align-items: center;
   border: 1px solid #e1e7e6;
@@ -1239,12 +1239,40 @@
   color: #637178;
   font-size: 14px;
 }
+.proposal-source {
+  grid-column: 2 / -1;
+  min-width: 0;
+  color: #315f58;
+  font-size: 14px;
+}
+.proposal-source summary {
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 600;
+}
+.proposal-source-quote {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-left: 3px solid #398e7f;
+  border-radius: 4px;
+  background: #eff7f4;
+  color: #263e37;
+}
+.proposal-source-quote q {
+  overflow-wrap: anywhere;
+}
 .proposal-actions {
   display: flex;
   justify-content: flex-end;
   gap: 5px;
 }
 .proposal-actions button {
+  flex: none;
+  min-width: 55px;
+  white-space: nowrap;
   height: 29px;
   padding: 0 8px;
   display: flex;
@@ -3627,6 +3655,20 @@
   border-radius: 8px;
   background: #fffaf2;
 }
+.a3-teacher-hint-preview {
+  margin-top: 9px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.a3-teacher-hint-preview summary {
+  width: fit-content;
+  color: var(--accent);
+  cursor: pointer;
+}
+.a3-teacher-hint-preview ol {
+  margin: 6px 0 0;
+  padding-left: 1.5em;
+}
 .a3-editor-hints header {
   display: flex;
   align-items: center;
@@ -4775,7 +4817,7 @@
   min-height: 74px;
   padding: 9px 10px;
   display: grid;
-  grid-template-columns: 38px minmax(0, 1fr) 68px 140px;
+  grid-template-columns: 38px minmax(0, 1fr) 68px max-content;
   gap: 9px;
   align-items: center;
   border: 1px solid #e1e6e8;
@@ -4837,6 +4879,9 @@
   gap: 5px;
 }
 .resource-inbox-list footer button {
+  flex: none;
+  min-width: 52px;
+  white-space: nowrap;
   height: 29px;
   padding: 0 7px;
   display: flex;

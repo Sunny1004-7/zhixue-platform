@@ -71,7 +71,7 @@ const emptyEdge = (graph: KnowledgeGraph): EdgeDraft => ({
   teacher_evidence_note: "",
 });
 
-function locatorText(locator: Record<string, unknown> | null) {
+export function locatorText(locator: Record<string, unknown> | null) {
   if (!locator) return "";
   const page =
     locator.page ?? locator.slide ?? locator.line_start ?? locator.paragraph;

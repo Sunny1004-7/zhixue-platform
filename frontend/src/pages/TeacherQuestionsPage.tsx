@@ -807,6 +807,14 @@ function QuestionEditor({
             </small>
           </span>
         </header>
+        {Boolean(question.teacher_hints?.length) && (
+          <details className="a3-teacher-hint-preview">
+            <summary>查看各级提示</summary>
+            <ol>{question.teacher_hints?.map((hint) => (
+              <li key={hint.level} value={hint.level}>{hint.content}</li>
+            ))}</ol>
+          </details>
+        )}
       </section>
       {!readOnly && (
         <footer>

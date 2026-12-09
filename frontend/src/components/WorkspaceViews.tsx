@@ -48,10 +48,12 @@ export function PagedList({ children, className = "", label = "列表", resetKey
     <div className="paged-area" ref={area}><div className={className + " paged-items"} ref={list}>{items.slice(current * size, (current + 1) * size)}</div></div>
     <nav className="pagination" aria-label={label + "分页"}>
       <span>共 {items.length} 项 · {items.length ? current * size + 1 : 0}–{Math.min(items.length, (current + 1) * size)}</span>
+      <div className="pagination-controls">
       <button aria-label={label + "上一页"} disabled={!current} onClick={() => setPage(current - 1)}>上一页</button>
       <output>{current + 1} / {count}</output>
       <button aria-label={label + "下一页"} disabled={current >= count - 1} onClick={() => setPage(current + 1)}>下一页</button>
       <button aria-label={label + "末页"} disabled={current >= count - 1} onClick={() => setPage(count - 1)}>末页</button>
+      </div>
     </nav>
   </div>;
 }

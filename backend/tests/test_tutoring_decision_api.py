@@ -410,6 +410,22 @@ def test_decision_snapshot_directed_publication_inbox_and_privacy(support_client
         headers=teacher_headers,
     )
     assert listed.status_code == 200, listed.text
+    items = listed.json()["items"]
+    without_evidence = [
+        item for item in items
+        if not any(item["components"][field] for field in (
+            "practice_count", "accuracy_samples", "resource_completion",
+            "effective_tutoring_count",
+        ))
+    ]
+    assert without_evidence
+    assert all(item["confidence"] == 0 for item in without_evidence)
+    unobserved = support_client.get(
+        f"/api/v1/courses/{COURSE_ID}/students/{without_evidence[0]['student_id']}/learning-state",
+        headers=teacher_headers,
+    )
+    assert unobserved.status_code == 200
+    assert unobserved.json()["confidence"] == 0
     scores = [item["score"] for item in listed.json()["items"]]
     assert scores == sorted(scores)
     student_id = next(
@@ -483,6 +499,16 @@ def test_decision_snapshot_directed_publication_inbox_and_privacy(support_client
     )
     assert completed.status_code == 200, completed.text
     assert completed.json()["delivery_status"] == "completed"
+    assert support_client.post(
+        f"/api/v1/courses/{COURSE_ID}/decision-snapshots:refresh",
+        headers=teacher_headers, json={},
+    ).status_code == 201
+    after_completion = support_client.get(
+        f"/api/v1/courses/{COURSE_ID}/students/{student_id}/learning-state",
+        headers=teacher_headers,
+    ).json()
+    assert after_completion["components"]["resource_completion"] > 0
+    assert after_completion["confidence"] > 0
     repeated = support_client.post(
         f"/api/v1/student/resource-inbox/{item['exposure_id']}:complete",
         headers=student_headers,

@@ -318,6 +318,12 @@ export type ModelRun = {
   completed_at: string | null;
 };
 
+export interface MaterialEvidence {
+  id: string;
+  quote: string;
+  locator: Record<string, unknown>;
+}
+
 export type GraphExtractionProposal = {
   id: string;
   proposal_kind: "concept" | "relation";
@@ -442,6 +448,7 @@ export type PracticeQuestion = {
   options: QuestionOption[];
   concepts: QuestionConceptRef[];
   hints_available: number;
+  teacher_hints?: Array<{ level: number; content: string }>;
   attempt_state: QuestionAttemptState | null;
   answer_spec?: Record<string, unknown>;
   rubric?: Array<Record<string, unknown>>;

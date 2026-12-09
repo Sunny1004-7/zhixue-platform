@@ -24,6 +24,7 @@
 .pagination > span { margin-right:auto; color:var(--muted); }
 .pagination button { min-height:30px; padding:4px 8px; font-size:13px; }
 .pagination output { white-space:nowrap; }
+.pagination-controls { display:flex; flex:none; align-items:center; gap:5px; margin-left:auto; white-space:nowrap; }
 .app-shell .pagination button { display:inline-flex; flex:none; flex-direction:row; width:auto; height:30px; min-height:30px; grid-template-columns:none; padding:4px 8px; line-height:1.3; white-space:nowrap; }
 .app-shell .pagination output { width:auto; font-size:13px; }
 .app-shell .pagination span { font-size:13px; }
@@ -136,7 +137,7 @@
   .student-detail-header p { margin:0; }
   .concept-state-section { display:flex; flex-direction:column; flex:1; min-height:0; }
   .concept-state-section .table-scroll, .concept-state-table { display:flex; flex-direction:column; flex:1; min-height:0; overflow:visible; }
-  .concept-state-row { min-height:64px; padding:10px; }
+  .concept-state-row { min-height:54px; padding:8px 10px; }
   .concept-state-row.head { min-height:38px; padding:8px; flex:none; }
   .personalized-resource-actions { flex:none; padding:12px 0 0; margin:0; gap:8px; }
   .attention-formula { margin:0; padding:16px; }
@@ -201,6 +202,7 @@
   .tutor-workspace-header b { font-size:16px; }
   .tutor-strategy-bar { padding:8px 16px; flex:none; }
   .tutor-chat-stream { flex:1; height:0; min-height:0; overflow:auto; padding:18px 24px; }
+  .tutor-chat-stream .tutor-message { max-width:1120px; }
   .tutor-composer { flex:none; padding:12px 18px; }
   .tutor-composer textarea { min-height:64px; max-height:100px; }
   .tutor-permissions { font-size:13px; gap:10px; }

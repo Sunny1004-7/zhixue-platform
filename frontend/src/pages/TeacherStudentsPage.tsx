@@ -318,7 +318,11 @@ export default function TeacherStudentsPage() {
                   <div>
                     <small>关注排序 #{detail.rank}</small>
                     <h2>{detail.student_name}</h2>
-                    <p>证据置信度 {Math.round(detail.confidence * 100)}%</p>
+                    <p>
+                      {detail.confidence < 0.45
+                        ? "证据不足 · 待观察"
+                        : `证据置信度 ${Math.round(detail.confidence * 100)}%`}
+                    </p>
                   </div>
                 </div>
                 {selected.priority && (
@@ -339,7 +343,7 @@ export default function TeacherStudentsPage() {
                         detail.concepts.filter((x) => x.evidence_count > 0)
                           .length
                       }{" "}
-                      个有作答记录知识点
+                      个有学习证据的知识点
                     </span>
                     <h3>逐知识点学习状态</h3>
                   </div>

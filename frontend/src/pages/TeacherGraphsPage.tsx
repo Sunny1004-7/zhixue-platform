@@ -26,7 +26,7 @@ import { useDialogs, useUnsavedChanges } from "../components/Dialogs";
 import AudienceDialog, {
   type PublishResource,
 } from "../components/AudienceDialog";
-import GraphEditorDialog from "../components/GraphEditorDialog";
+import GraphEditorDialog, { locatorText } from "../components/GraphEditorDialog";
 import KnowledgeGraphView from "../components/KnowledgeGraphView";
 import { ErrorState, LoadingState, Surface } from "../components/Primitives";
 import { useCourse } from "../CourseContext";
@@ -40,6 +40,7 @@ import type {
   GraphSemanticReviewArtifact,
   GraphSemanticReviewIssue,
   KnowledgeGraph,
+  MaterialEvidence,
   ModelProfile,
 } from "../types";
 
@@ -47,6 +48,43 @@ const ACCEPT = ".pdf,.docx,.pptx,.txt";
 
 function errorMessage(reason: unknown, fallback = "操作失败") {
   return reason instanceof ApiError ? reason.message : fallback;
+}
+
+function ExtractionEvidence({ spanIds }: { spanIds: string[] }) {
+  const api = useApi();
+  const [evidence, setEvidence] = useState<MaterialEvidence[]>([]);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function load() {
+    if (loading || evidence.length) return;
+    setError("");
+    setLoading(true);
+    try {
+      setEvidence(await Promise.all(spanIds.map((id) => api.materialEvidence(id))));
+    } catch (reason) {
+      setError(errorMessage(reason, "无法读取原文证据，合上后可重新打开。"));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (!spanIds.length) return null;
+  return (
+    <details className="proposal-source" onToggle={(event) => {
+      if (event.currentTarget.open) void load();
+    }}>
+      <summary>核对原文出处</summary>
+      {loading && <small role="status">正在读取原文</small>}
+      {error && <small role="alert">{error}</small>}
+      {evidence.map((span) => (
+        <div key={span.id} className="proposal-source-quote">
+          <b>{locatorText(span.locator)}</b>
+          <q>{span.quote}</q>
+        </div>
+      ))}
+    </details>
+  );
 }
 
 export default function TeacherGraphsPage() {
@@ -1224,7 +1262,7 @@ export default function TeacherGraphsPage() {
                         {extraction.model_run.actual_profile_id ===
                         extraction.model_run.requested_profile_id
                           ? "按所选模型完成"
-                          : "模型身份已披露"}
+                          : "模型结果可复核"}
                       </em>
                     )}
                   </header>
@@ -1362,6 +1400,7 @@ export default function TeacherGraphsPage() {
                                   : "已拒绝"}
                               </em>
                             )}
+                            <ExtractionEvidence spanIds={proposal.evidence_span_ids} />
                           </article>
                         ))}
                       </div>

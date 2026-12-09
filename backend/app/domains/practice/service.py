@@ -445,6 +445,10 @@ def _set_view(
             ) for option in options_by_question.get(question.id, [])],
             concepts=concepts_by_question.get(question.id, []),
             hints_available=len(hints_by_question.get(question.id, {})),
+            teacher_hints=[
+                {"level": hint.level, "content": hint.content}
+                for hint in hints_by_question.get(question.id, {}).values()
+            ] if teacher_view else [],
             attempt_state=attempt_state,
             answer_spec=question.answer_spec_json if teacher_view else None,
             rubric=question.rubric_json if teacher_view else None,

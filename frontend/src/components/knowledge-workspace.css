@@ -205,7 +205,7 @@
   pointer-events: none;
 }
 .kg-dim {
-  opacity: 0.22;
+  opacity: 0.43;
 }
 .kg-empty {
   position: absolute;
@@ -221,13 +221,22 @@
   pointer-events: auto;
 }
 .kg-detail {
+  display: flex;
+  flex-direction: column;
   border-left: 1px solid var(--line);
   padding: 18px;
   max-height: clamp(340px, 54vh, 680px);
   overflow: auto;
   background: var(--surface);
 }
+.kg-detail-reading {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
 .kg-detail header {
+  flex: none;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -240,7 +249,7 @@
   overflow-wrap: anywhere;
 }
 .kg-detail h4 {
-  margin: 20px 0 7px;
+  margin: 12px 0 5px;
   font-size: 15px;
 }
 .kg-detail p {
@@ -263,7 +272,7 @@
   grid-template-columns: 72px 1fr 14px;
   width: 100%;
   text-align: left;
-  padding: 10px 6px;
+  padding: 7px 6px;
   border: 0;
   border-bottom: 1px solid var(--line);
   border-radius: 0;
@@ -272,6 +281,7 @@
   color: var(--muted);
 }
 .kg-detail footer {
+  flex: none;
   display: flex;
   gap: 8px;
   flex-wrap: wrap;

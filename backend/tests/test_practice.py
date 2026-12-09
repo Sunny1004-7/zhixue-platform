@@ -422,6 +422,7 @@ def test_hint_sequence_attempt_idempotency_retry_and_event_recovery(client, stud
         json={"idempotency_key": "hint-sequence-0002"},
     )
     assert skipped.status_code == 409
+    assert question["teacher_hints"] == []
     first_hint = client.post(
         f"/api/v1/student/questions/{question['id']}/hints/1:reveal",
         headers=student_headers,

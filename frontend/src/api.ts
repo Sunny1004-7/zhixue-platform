@@ -6,6 +6,7 @@ import type {
   AssetPurpose,
   GraphListItem,
   GraphEvidenceBundle,
+  MaterialEvidence,
   GraphExtractionArtifact,
   GraphSemanticReviewArtifact,
   KnowledgeGraph,
@@ -290,6 +291,8 @@ export const api = {
     request<GraphEvidenceBundle>(
       `/teacher/graphs/${graphId}/evidence/${targetType}/${targetId}`,
     ),
+  materialEvidence: (spanId: string) =>
+    request<MaterialEvidence>(`/teacher/evidence-spans/${encodeURIComponent(spanId)}`),
   prepareAsset: (courseId: string, file: File, purpose: AssetPurpose) =>
     request<{
       asset: SourceAsset;

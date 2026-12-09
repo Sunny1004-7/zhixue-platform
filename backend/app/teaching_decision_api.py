@@ -73,14 +73,26 @@ def _components(row: AttentionScoreSnapshot) -> AttentionComponents:
     )
 
 
+def _observed_confidence(row: AttentionScoreSnapshot, components: AttentionComponents) -> float:
+    if (
+        components.practice_count == 0
+        and components.accuracy_samples == 0
+        and components.resource_completion == 0
+        and components.effective_tutoring_count == 0
+    ):
+        return 0.0
+    return row.confidence
+
+
 def _student_attention(
     row: AttentionScoreSnapshot,
     user: User,
 ) -> StudentAttentionView:
+    components = _components(row)
     return StudentAttentionView(
         student_id=user.id, student_name=user.name, initials=user.initials,
-        rank=row.rank, score=row.score, confidence=row.confidence,
-        components=_components(row), last_activity_at=row.last_activity_at,
+        rank=row.rank, score=row.score, confidence=_observed_confidence(row, components),
+        components=components, last_activity_at=row.last_activity_at,
         priority=row.rank <= 3,
     )
 
@@ -258,11 +270,12 @@ def student_learning_state(
         db, student_id=student_id, course_id=course_id, limit=10
     )
     concepts = [ConceptLearningStateView(**item) for item in concept_rows]
+    components = _components(row)
     return StudentLearningStateView(
         snapshot_id=snapshot.id, course_id=course_id,
         student_id=student.id, student_name=student.name,
-        rank=row.rank, score=row.score, confidence=row.confidence,
-        components=_components(row), concepts=concepts,
+        rank=row.rank, score=row.score, confidence=_observed_confidence(row, components),
+        components=components, concepts=concepts,
         weak_concept_ids=[item.concept_id for item in concepts if item.state == "weak"],
         privacy_boundary="仅返回课程内学习状态与聚合证据，不返回辅导对话、个人记忆或教学经验正文。",
     )

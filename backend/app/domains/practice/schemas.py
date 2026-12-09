@@ -247,10 +247,13 @@ class PracticeScoreView(StrictModel):
     graded_at: datetime
 
 
-class RevealedHintView(StrictModel):
-    question_id: str
+class PracticeHintView(StrictModel):
     level: int
     content: str
+
+
+class RevealedHintView(PracticeHintView):
+    question_id: str
     revealed_at: datetime | None = None
 
 
@@ -273,6 +276,7 @@ class PracticeQuestionView(StrictModel):
     options: list[QuestionOptionView]
     concepts: list[QuestionConceptView]
     hints_available: int
+    teacher_hints: list[PracticeHintView] = Field(default_factory=list)
     attempt_state: QuestionAttemptStateView | None
     answer_spec: dict[str, Any] | None = None
     rubric: list[dict[str, Any]] | None = None

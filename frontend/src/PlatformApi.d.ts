@@ -153,6 +153,7 @@ export declare const api: {
     targetType: "node" | "edge",
     targetId: string,
   ) => Promise<GraphEvidenceBundle>;
+  materialEvidence: (spanId: string) => Promise<import('./types').MaterialEvidence>;
   prepareAsset: (
     courseId: string,
     file: File,
