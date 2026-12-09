@@ -94,6 +94,38 @@ def test_cross_course_concept_cannot_update_current_course(client, student_heade
     assert "不属于当前课程" in response.json()["detail"]
 
 
+def test_student_and_teacher_views_expose_mastery_change_as_probability_delta(
+    client, student_headers, teacher_headers
+):
+    before = state(client, student_headers)
+    response = ingest_trusted_event(
+        client, f"/api/v1/student/courses/{COURSE_ID}/events",
+        headers=student_headers, json=event_payload("trajectory-trend-unit"),
+    )
+    assert response.status_code == 200, response.text
+    updated = state(client, student_headers)
+    expected = (updated["mastery"] - before["mastery"]) / 100
+    assert expected != 0
+    assert -1 <= updated["trend_30d"] <= 1
+    assert updated["trend_30d"] == pytest.approx(expected)
+
+    with client.app.state.db.session_factory() as db:
+        student_id = db.scalar(select(User.id).where(User.email == "student@zhixing.edu.cn"))
+    refresh = client.post(
+        f"/api/v1/courses/{COURSE_ID}/decision-snapshots:refresh",
+        headers=teacher_headers,
+        json={"as_of": None},
+    )
+    assert refresh.status_code == 201, refresh.text
+    response = client.get(
+        f"/api/v1/courses/{COURSE_ID}/students/{student_id}/learning-state",
+        headers=teacher_headers,
+    )
+    assert response.status_code == 200, response.text
+    concept = next(c for c in response.json()["concepts"] if c["concept_id"] == LOSS_CONCEPT)
+    assert concept["trend_30d"] == round(expected, 4)
+
+
 def test_low_alignment_event_is_saved_but_does_not_change_mastery(client, student_headers):
     before = state(client, student_headers)
     response = ingest_trusted_event(client,

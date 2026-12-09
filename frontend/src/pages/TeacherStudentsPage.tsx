@@ -62,17 +62,9 @@ export default function TeacherStudentsPage() {
       if (refresh) setBusy(true);
       else setStudents(null);
       try {
-        let nextSnapshot: DecisionSnapshot;
-        try {
-          nextSnapshot = await api.refreshDecisionSnapshot(courseId);
-        } catch (reason) {
-          // A new course has no snapshot yet; initialize it on first access so the page is usable.
-          if (!refresh && reason instanceof ApiError && reason.status === 404) {
-            nextSnapshot = await api.refreshDecisionSnapshot(courseId);
-          } else {
-            throw reason;
-          }
-        }
+        const nextSnapshot = refresh
+          ? await api.refreshDecisionSnapshot(courseId)
+          : await api.decisionOverview(courseId);
         if (epoch !== snapshotEpoch.current) return;
         setSnapshot(nextSnapshot);
       } catch (reason) {
@@ -319,7 +311,8 @@ export default function TeacherStudentsPage() {
                     <small>关注排序 #{detail.rank}</small>
                     <h2>{detail.student_name}</h2>
                     <p>
-                      {detail.confidence < 0.45
+                      {detail.confidence === 0 &&
+                      !detail.concepts.some(concept => concept.evidence_count > 0)
                         ? "证据不足 · 待观察"
                         : `证据置信度 ${Math.round(detail.confidence * 100)}%`}
                     </p>

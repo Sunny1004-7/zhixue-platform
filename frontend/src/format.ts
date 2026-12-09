@@ -21,15 +21,15 @@ export function delta(value: unknown, unit = "个百分点") {
 }
 
 export function masteryChange30d(
-  value: number,
+  probabilityDelta: number,
   lastEvidence: string | null,
   now = Date.now(),
 ) {
   const at = lastEvidence ? Date.parse(lastEvidence) : NaN;
-  return finite(value) &&
-    Number.isFinite(at) &&
-    at <= now &&
-    now - at <= 30 * 86400000
-    ? `${value > 0 ? "+" : ""}${(value * 100).toFixed(1)}`
-    : "—";
+  if (!finite(probabilityDelta) || Math.abs(probabilityDelta) > 1 ||
+      !Number.isFinite(at) || at > now || now - at > 30 * 86400000) {
+    return "—";
+  }
+  const points = Math.round(probabilityDelta * 1000) / 10;
+  return (points > 0 ? "+" : "") + points.toFixed(1);
 }

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && npm run qa:graph && vite build",
+    "build": "tsc -b && npm run qa:graph && npm run qa:format && vite build",
     "qa:login": "node qa/verify-login.cjs",
     "qa:a1-a2": "node qa/verify-a1-a2.cjs",
     "qa:a3": "node qa/verify-a3.cjs",
@@ -14,7 +14,8 @@
     "preview": "vite preview",
     "qa:interactions": "node qa/verify-interactions.cjs",
     "qa:navigation": "node qa/verify-navigation.cjs",
-    "qa:graph": "node --test qa/verify-graph-state.cjs"
+    "qa:graph": "node --test qa/verify-graph-state.cjs",
+    "qa:format": "node --test qa/verify-mastery-format.cjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
